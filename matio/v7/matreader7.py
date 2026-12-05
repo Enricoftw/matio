@@ -143,7 +143,7 @@ def whosmat7(file_path):
 class MatRead7:
     """Reads MAT-file version 7.3 (HDF5) files."""
 
-    def __init__(self, file_stream, subsystem=None, load_subsystem=None):
+    def __init__(self, file_stream, load_subsystem=None):
         """Initializes the MAT-file reader.
         Parameters
         ----------
@@ -153,7 +153,7 @@ class MatRead7:
             chars_as_strings : bool, optional
         """
         self.h5stream = file_stream
-        self.subsystem = subsystem
+        self.subsystem = None
         self.load_subsystem = load_subsystem
 
     def read_numeric(self, obj, is_empty=0):
@@ -451,7 +451,7 @@ def read_subsystem(f, byte_order, raw_data, add_table_attrs, datetime_unit="ns")
         return None
 
     subsys_group = f[MAT_HDF_SUBSYS_GROUP]
-    MR7 = MatRead7(f, None)
+    MR7 = MatRead7(f)
     subsys_data = MR7.read_struct(subsys_group)
     subsystem = MatSubsystem(
         byte_order, raw_data, add_table_attrs, datetime_unit=datetime_unit

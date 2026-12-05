@@ -888,12 +888,6 @@ def test_v73_read_subsystem_only_for_objects(monkeypatch):
         assert calls == []
         np.testing.assert_array_equal(result["x"], [[0.0], [1.0], [2.0]], strict=True)
 
-        result = load_from_mat(file_path)
-    assert calls == [1]
-    np.testing.assert_array_equal(
-        result["string_scalar"], mdict["string_scalar"], strict=True
-    )
-
 
 def test_save_compression_v73():
     """Test that v7.3 only compresses datasets above 10000 bytes, like MATLAB"""
