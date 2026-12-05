@@ -948,6 +948,34 @@ def test_large_stream_position():
     assert stream.tell() == 2**31 + 128
 
 
+def test_large_matrix_header():
+    from io import BytesIO
+
+    from matio.v5._mio5_utils import VarReader5
+    from matio.v5.matio5_params import mxTypes
+    from matio.v5.matreader5 import MatFile5Reader
+    from matio.v5.matwriter5 import MatFile5Writer, VarWriter5
+
+    # Reading a header must not require allocating its numeric payload.
+    count = 2**28 - 1
+    stream = BytesIO()
+    writer = VarWriter5(MatFile5Writer(stream, oned_as="col"))
+    writer._var_name = np.asarray(b"signal")
+    writer.write_header((count, 1), mxTypes.mxDOUBLE_CLASS)
+    header_end = stream.tell()
+    data_bytes = count * 8
+    payload_size = header_end + data_bytes
+
+    stream.seek(8)
+    reader = VarReader5(MatFile5Reader(stream))
+    header = reader.read_header(False, payload_size)
+    assert header.name == b"signal"
+    assert header.dims == [count, 1]
+    assert header.mclass == mxTypes.mxDOUBLE_CLASS
+    assert header.payload_size == data_bytes + 8
+    assert stream.tell() == header_end
+
+
 @pytest.mark.parametrize("version", ["v7", "v7.3"])
 @pytest.mark.parametrize("oned_as, shape", [("col", (3, 1)), ("row", (1, 3))])
 def test_save_1d_array_follows_oned_as(version, oned_as, shape):
