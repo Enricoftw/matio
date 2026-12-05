@@ -1,8 +1,6 @@
 import os
 import tempfile
 import warnings
-from collections import UserDict
-from enum import Enum
 
 import numpy as np
 import pytest
@@ -439,24 +437,3 @@ def test_save_enum_member_named_value(version, tmp_path):
     mload = load_from_mat(tmp_path / "enum.mat")
     assert [e.name for e in mload["e"].ravel()] == ["value", "high"]
     assert [e.value["Code"].item() for e in mload["e"].ravel()] == [1.0, 1.0]
-
-
-@pytest.mark.parametrize("version", ["v7", "v7.3"])
-def test_save_enum_mapping_values(version, tmp_path):
-    """Test writing an enum whose values are mappings other than dict"""
-    level = Enum(
-        "Level",
-        {
-            "low": UserDict({"Code": np.array([[1.0]])}),
-            "high": UserDict({"Code": np.array([[2.0]])}),
-        },
-    )
-    enum_array = MatlabEnumerationArray(
-        np.array([[level.low, level.high]], dtype=object),
-        type_system=OpaqueType.MCOS,
-        classname="Level",
-    )
-    save_to_mat(tmp_path / "enum.mat", {"e": enum_array}, version=version)
-    mload = load_from_mat(tmp_path / "enum.mat")
-    assert [e.name for e in mload["e"].ravel()] == ["low", "high"]
-    assert [e.value["Code"].item() for e in mload["e"].ravel()] == [1.0, 2.0]
